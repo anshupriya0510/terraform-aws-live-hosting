@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SPACE DEFENDER</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./style.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { orbitron: ['Orbitron', 'sans-serif'] },
+          colors: {
+            'neon-cyan':    '#00f5ff',
+            'neon-magenta': '#ff00ff',
+            'neon-amber':   '#ffb300',
+            'neon-green':   '#00ff88',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="h-full m-0 overflow-hidden bg-[#05010f] flex flex-col items-center justify-center select-none touch-none">
+
+  <!-- ═══════════════ TITLE ═══════════════ -->
+  <h1 class="font-orbitron text-2xl sm:text-4xl font-black tracking-widest mb-1 sm:mb-3 neon-title pointer-events-none">
+    SPACE DEFENDER
+  </h1>
+
+  <!-- ═══════════════ GAME WRAPPER ═══════════════ -->
+  <div id="game-wrapper" class="relative max-w-full">
+
+    <!-- Canvas -->
+    <canvas id="gameCanvas" class="block rounded-2xl canvas-glow"></canvas>
+
+    <!-- CRT scanline + vignette overlay (HTML, pointer-events-none) -->
+    <div class="crt-overlay absolute inset-0 rounded-2xl pointer-events-none" style="z-index:10"></div>
+
+    <!-- ══ HUD ══ -->
+    <div id="hud" class="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 flex items-start gap-1.5 sm:gap-2 pointer-events-none" style="z-index:20">
+
+      <!-- Score -->
+      <div class="glassmorphism flex flex-col px-2 py-1.5 sm:px-3 sm:py-2 min-w-[70px] sm:min-w-[88px]">
+        <span class="font-orbitron text-[8px] sm:text-[9px] text-neon-cyan tracking-widest uppercase opacity-70">Score</span>
+        <span id="hud-score" class="font-orbitron text-sm sm:text-lg font-bold text-neon-cyan neon-text-cyan leading-tight">000000</span>
+      </div>
+
+      <!-- Wave -->
+      <div class="glassmorphism flex flex-col px-2 py-1.5 sm:px-3 sm:py-2 min-w-[50px] sm:min-w-[60px]">
+        <span class="font-orbitron text-[8px] sm:text-[9px] text-neon-green tracking-widest uppercase opacity-70">Wave</span>
+        <span id="hud-wave" class="font-orbitron text-sm sm:text-lg font-bold text-neon-green neon-text-green leading-tight">01</span>
+      </div>
+
+      <!-- Best -->
+      <div class="glassmorphism flex flex-col px-2 py-1.5 sm:px-3 sm:py-2 min-w-[70px] sm:min-w-[88px]">
+        <span class="font-orbitron text-[8px] sm:text-[9px] text-neon-magenta tracking-widest uppercase opacity-70">Best</span>
+        <span id="hud-hiscore" class="font-orbitron text-sm sm:text-lg font-bold text-neon-magenta neon-text-magenta leading-tight">000000</span>
+      </div>
+
+      <div class="flex-1"></div>
+
+      <!-- Mute button -->
+      <button id="hud-mute"
+              onclick="window._game && window._game.toggleMute()"
+              class="glassmorphism font-orbitron text-xs sm:text-sm px-2 py-1.5 sm:px-2.5 sm:py-2 text-neon-cyan pointer-events-auto cursor-pointer hover:bg-white/10 transition-colors"
+              title="Mute (M)">🔊</button>
+
+      <!-- Hull Integrity -->
+      <div class="glassmorphism flex flex-col px-2 py-1.5 sm:px-3 sm:py-2 min-w-[105px] sm:min-w-[138px]">
+        <span class="font-orbitron text-[8px] sm:text-[9px] text-neon-amber tracking-widest uppercase opacity-70">Hull</span>
+        <div class="mt-1 h-2 sm:h-2.5 w-full rounded-full bg-white/10 overflow-hidden">
+          <div id="hud-healthbar" class="h-full rounded-full health-bar-gradient transition-all duration-300" style="width:100%"></div>
+        </div>
+        <span id="hud-health" class="font-orbitron text-[9px] sm:text-[10px] font-bold text-neon-amber mt-0.5 leading-tight">100 / 100</span>
+      </div>
+    </div>
+
+    <!-- Power-up bar (bottom-left) -->
+    <div id="hud-powerups" class="absolute bottom-3 left-3 flex gap-1.5 sm:gap-2 pointer-events-none" style="z-index:20"></div>
+
+    <!-- Touch Controls (shown on touch devices) -->
+    <div id="touch-controls" class="touch-only absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none select-none" style="z-index:25">
+      <!-- Steering Buttons -->
+      <div class="flex gap-2.5 pointer-events-auto">
+        <button id="touch-left" class="touch-btn text-xl sm:text-2xl" aria-label="Move Left">◀</button>
+        <button id="touch-right" class="touch-btn text-xl sm:text-2xl" aria-label="Move Right">▶</button>
+      </div>
+      <!-- Large Fire Button -->
+      <div class="pointer-events-auto">
+        <button id="touch-fire" class="touch-btn touch-btn-fire font-orbitron text-sm sm:text-base font-black tracking-wider" aria-label="Fire Lasers">FIRE</button>
+      </div>
+    </div>
+
+    <!-- ══ OVERLAYS ══ -->
+
+    <!-- START -->
+    <div id="overlay-start" class="game-overlay rounded-2xl p-4 sm:p-8" style="z-index:30; background:rgba(5,1,15,0.85)">
+      <div class="flex flex-col items-center gap-4 sm:gap-5 text-center max-w-sm">
+        <div>
+          <p class="font-orbitron text-[10px] sm:text-[11px] tracking-[0.35em] text-neon-cyan/60 uppercase mb-1">Ready Pilot</p>
+          <h2 class="font-orbitron text-3xl sm:text-4xl font-black tracking-widest neon-title">SPACE DEFENDER</h2>
+        </div>
+
+        <div class="grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-1 font-orbitron text-[9px] sm:text-[10px] text-white/50 tracking-widest">
+          <span class="text-right">MOVE</span>  <span class="text-left text-white/80">WASD / TOUCH</span>
+          <span class="text-right">SHOOT</span> <span class="text-left text-white/80">SPACE / FIRE</span>
+          <span class="text-right">PAUSE</span> <span class="text-left text-white/80">P / ESC</span>
+          <span class="text-right">MUTE</span>  <span class="text-left text-white/80">M</span>
+        </div>
+
+        <div class="flex flex-col items-center gap-0.5">
+          <p class="font-orbitron text-[8px] sm:text-[9px] text-white/40 tracking-widest uppercase">High Score</p>
+          <p id="start-hiscore" class="font-orbitron text-xl sm:text-2xl font-bold text-neon-magenta neon-text-magenta">000000</p>
+        </div>
+
+        <div class="pulse-text mt-1">
+          <button class="neon-btn neon-btn-cyan px-6 py-2.5 text-xs sm:text-sm" onclick="window._game && window._game.resume()">
+            ▶ &nbsp;START MISSION
+          </button>
+          <p class="font-orbitron text-[9px] text-neon-cyan/70 tracking-widest mt-2 uppercase desktop-hint">PRESS SPACE OR ENTER</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE -->
+    <div id="overlay-pause" class="game-overlay overlay-hidden rounded-2xl p-4 sm:p-8" style="z-index:30; background:rgba(5,1,15,0.82)">
+      <div class="flex flex-col items-center gap-4 sm:gap-5 text-center max-w-sm">
+        <h2 class="font-orbitron text-4xl sm:text-5xl font-black tracking-widest text-neon-cyan neon-text-cyan">PAUSED</h2>
+        <div class="font-orbitron text-xs sm:text-sm text-white/50 tracking-widest">
+          <span id="pause-score">Score: 000000</span>
+          &nbsp;·&nbsp;
+          <span id="pause-wave">Wave: 1</span>
+        </div>
+        <div class="flex flex-col gap-2.5 w-44 mt-1">
+          <button class="neon-btn neon-btn-cyan" onclick="window._game && window._game.resume()">▶ &nbsp;RESUME</button>
+          <button class="neon-btn neon-btn-magenta" onclick="window._game && window._game.restart()">↺ &nbsp;RESTART</button>
+        </div>
+        <p class="font-orbitron text-[9px] text-white/40 tracking-widest mt-1">P / ESC TO RESUME &nbsp;·&nbsp; R TO RESTART</p>
+      </div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="overlay-gameover" class="game-overlay overlay-hidden rounded-2xl p-4 sm:p-8" style="z-index:30; background:rgba(5,1,15,0.88)">
+      <div class="flex flex-col items-center gap-3 sm:gap-4 text-center px-4 max-w-sm">
+        
+        <!-- Celebratory New High Score Badge -->
+        <div id="go-new-hiscore" class="hidden font-orbitron text-xs sm:text-sm font-black tracking-widest text-[#ffe066] neon-text-amber new-hiscore-anim">
+          ★ NEW HIGH SCORE! ★
+        </div>
+
+        <h2 class="font-orbitron text-4xl sm:text-5xl font-black tracking-widest neon-title-red">GAME OVER</h2>
+
+        <div class="grid grid-cols-2 gap-x-8 gap-y-1.5 mt-1 font-orbitron text-xs sm:text-sm w-full">
+          <span class="text-white/45 text-right tracking-widest uppercase text-[9px] self-center">Score</span>
+          <span id="go-score"   class="text-neon-cyan neon-text-cyan font-bold text-left text-sm sm:text-base">000000</span>
+          <span class="text-white/45 text-right tracking-widest uppercase text-[9px] self-center">Best</span>
+          <span id="go-hiscore" class="text-neon-magenta neon-text-magenta font-bold text-left text-sm sm:text-base">000000</span>
+          <span class="text-white/45 text-right tracking-widest uppercase text-[9px] self-center">Wave</span>
+          <span id="go-wave"    class="text-neon-green neon-text-green font-bold text-left text-sm sm:text-base">1</span>
+          <span class="text-white/45 text-right tracking-widest uppercase text-[9px] self-center">Kills</span>
+          <span id="go-kills"   class="text-neon-amber neon-text-amber font-bold text-left text-sm sm:text-base">0</span>
+        </div>
+
+        <button class="neon-btn neon-btn-cyan mt-2 w-44" onclick="window._game && window._game.restart()">▶ &nbsp;PLAY AGAIN</button>
+        <p class="font-orbitron text-[9px] text-white/35 tracking-widest">SPACE / ENTER / R TO RESTART</p>
+      </div>
+    </div>
+
+  </div><!-- /game-wrapper -->
+
+  <!-- Controls hint -->
+  <p class="font-orbitron text-[9px] sm:text-[10px] tracking-widest text-white/35 mt-2 sm:mt-3 px-4 text-center pointer-events-none">
+    <span class="desktop-hint">WASD / ARROWS &nbsp;·&nbsp; MOVE &nbsp;·&nbsp; SPACE &nbsp;·&nbsp; SHOOT &nbsp;·&nbsp; P &nbsp;·&nbsp; PAUSE &nbsp;·&nbsp; M &nbsp;·&nbsp; MUTE</span>
+    <span class="touch-hint hidden">TOUCH &amp; DRAG TO FLY &nbsp;·&nbsp; ON-SCREEN BUTTONS TO STEER &amp; FIRE</span>
+  </p>
+
+  <script src="./game.js"></script>
+</body>
+</html>
