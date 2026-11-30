@@ -1,6 +1,6 @@
 
 variable "aws_region" {
-  description = "AWS region"
+  description = "AWS deployment region"
   type        = string
   default     = "ap-south-1"
 }
@@ -8,5 +8,5 @@ variable "aws_region" {
 variable "instance_type" {
   description = "EC2 instance type"
   type        = string
-  default     = "t2.micro"
+  default     = "t4g.micro"
 }

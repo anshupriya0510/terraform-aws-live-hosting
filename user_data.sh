@@ -3,15 +3,18 @@
 set -euxo pipefail
 
 dnf update -y
-dnf install -y nginx
+dnf install -y nginx curl
 
 mkdir -p /usr/share/nginx/html
 
-printf '%s' "${index_html_b64}" | base64 -d > /usr/share/nginx/html/index.html
-printf '%s' "${style_css_b64}" | base64 -d > /usr/share/nginx/html/style.css
-printf '%s' "${game_js_b64}" | base64 -d > /usr/share/nginx/html/game.js
+cd /usr/share/nginx/html
+
+curl -fL https://raw.githubusercontent.com/anshupriya0510/terraform-aws-live-hosting/main/index.html -o index.html
+curl -fL https://raw.githubusercontent.com/anshupriya0510/terraform-aws-live-hosting/main/style.css -o style.css
+curl -fL https://raw.githubusercontent.com/anshupriya0510/terraform-aws-live-hosting/main/game.js -o game.js
 
 chown -R nginx:nginx /usr/share/nginx/html
 
 systemctl enable nginx
 systemctl start nginx
+

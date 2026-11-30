@@ -1,11 +1,17 @@
 
+
 data "aws_ami" "amazon_linux" {
   most_recent = true
   owners      = ["amazon"]
 
   filter {
     name   = "name"
-    values = ["al2023-ami-2023.*-x86_64"]
+    values = ["al2023-ami-2023.*-arm64"]
+  }
+
+  filter {
+    name   = "architecture"
+    values = ["arm64"]
   }
 
   filter {
@@ -21,10 +27,10 @@ data "aws_ami" "amazon_linux" {
 
 resource "aws_security_group" "web" {
   name        = "space-defender-web-sg"
-  description = "Allow public HTTP access to Space Defender"
+  description = "Allow public HTTP access"
 
   ingress {
-    description = "HTTP access"
+    description = "HTTP website access"
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
@@ -48,11 +54,7 @@ resource "aws_instance" "web" {
   instance_type          = var.instance_type
   vpc_security_group_ids = [aws_security_group.web.id]
 
-  user_data = base64encode(templatefile("${path.module}/user_data.sh", {
-    index_html_b64 = filebase64("${path.module}/index.html")
-    style_css_b64  = filebase64("${path.module}/style.css")
-    game_js_b64    = filebase64("${path.module}/game.js")
-  }))
+  user_data                   = file("${path.module}/user_data.sh")
   user_data_replace_on_change = true
 
   root_block_device {
