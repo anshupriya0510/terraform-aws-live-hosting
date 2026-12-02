@@ -237,12 +237,12 @@ You can display them in this section:
 
 <img width="1057" height="575" alt="Screenshot 2026-12-01 032002" src="https://github.com/user-attachments/assets/c9fcc01b-8e9d-4585-8de2-096485224f33" />
 
-### AWS IAM User
+ ### AWS EC2 Instances
 
 <img width="1142" height="462" alt="Screenshot 2026-12-01 033039" src="https://github.com/user-attachments/assets/9001ac3e-f5b4-41f7-91ce-a7d2536d1343" />
 
 
-### AWS EC2 Instances
+ ### AWS IAM User
 
 <img width="1890" height="750" alt="Screenshot 2026-12-01 032138" src="https://github.com/user-attachments/assets/956ebf81-28c6-44ed-8259-51d89cc6239b" />
 
