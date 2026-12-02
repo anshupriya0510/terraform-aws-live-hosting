@@ -1,142 +1,321 @@
-Gaming Website— AWS EC2 Hosting with Terraform
-A small Infrastructure as Code (IaC) project that uses Terraform to provision an AWS EC2 instance and host the Space Defender browser game on a public IP address.
+# 🚀 Gaming Website – AWS EC2 Hosting Using Terraform
 
-The project demonstrates how to create and replace cloud infrastructure with Terraform, retrieve deployment details through Terraform outputs, and access a web application running on an EC2 instance.
-Project overview
-The deployed application is a browser-based space shooter. The game screen includes:
-- Score, wave, and best-score indicators
-- A player spaceship and enemy targets
-- Hull/health indicator
-- Left and right movement controls
-- A fire/shoot control
-- Keyboard controls shown below the game
-The application was accessible in a browser using the EC2 public IP address:
-http://3.110.223.104
-Note: This is the public IP shown in the deployment screenshots. EC2 public IP addresses can change when an instance is replaced or recreated. Use the current website_url Terraform output rather than relying on this example IP.
+## 📌 1. Project Overview
 
-Technology used
-- Terraform — infrastructure provisioning and lifecycle management
-- Amazon Web Services (AWS) — cloud platform
-- Amazon EC2 — virtual machine hosting the application
-- AWS IAM — deployment identity used by Terraform
-- HTML/CSS/JavaScript (or the application's existing frontend stack) — browser game
-The screenshots show an IAM user named terraform-deployment-user and an EC2 instance using the t4g.micro instance type. Confirm the actual Terraform configuration before assuming these are fixed project settings.
-Deployment evidence
-The captured Terraform run shows that an existing EC2 instance was destroyed and a replacement was created successfully:
-Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
-The run returned these outputs:
-instance_id = "i-05444d62f17a223f0"
-public_ip   = "3.110.223.104"
-website_url = "http://3.110.223.104"
-The AWS console screenshots also show the terraform-deployment-user IAM user and the Space Defender EC2 instances. The instance list includes terminated Space Defender instances, consistent with the replacement shown in the Terraform output.
-Prerequisites
-Before deploying, make sure you have:
+This project demonstrates how to deploy and host a browser-based **Space Defender Game** on Amazon Web Services (AWS) using **Terraform (Infrastructure as Code)**.
+
+Terraform automates the provisioning and management of AWS infrastructure, while Amazon EC2 provides the cloud environment to host the application.
+
+The application can be accessed through a public IP address using a web browser.
+
+### Project Highlights
+- Infrastructure provisioning using Terraform.
+- AWS IAM authentication and permissions.
+- EC2 instance creation and management.
+- Hosting a browser-based Space Defender game.
+- Retrieving deployment details using Terraform outputs.
+- Accessing the application through a public IP address.
+
+---
+
+## 🛠️ 2. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Terraform | Infrastructure as Code (IaC) |
+| AWS | Cloud infrastructure |
+| Amazon EC2 | Application hosting |
+| AWS IAM | Identity and access management |
+| Space Defender | Browser-based game application |
+
+---
+
+## 🏗️ 3. AWS Architecture
+
+The architecture consists of the following components:
+
+1. **Developer:** Maintains Terraform configuration files and application code.
+2. **Terraform:** Automates AWS infrastructure provisioning.
+3. **AWS IAM:** Provides authentication and permissions to Terraform.
+4. **AWS API:** Receives infrastructure requests from Terraform.
+5. **Amazon EC2:** Provides the virtual server for hosting the application.
+6. **Internet:** Connects users to the deployed application.
+7. **Web Browser:** Allows users to access and play the game.
+
+### Architecture Flow
+
+Developer → Terraform → AWS IAM → AWS API → EC2 Instance → Space Defender Application → Internet → User Browser
+
+---
+
+## 🔄 4. Project Workflow
+
+The project follows these steps:
+
+**Step 1: Developer**
+- Maintains Terraform configuration files and Space Defender application files.
+
+↓
+
+**Step 2: Terraform Initialization**
+- Executes `terraform init`.
+- Initializes the working directory.
+- Downloads the required Terraform providers.
+
+↓
+
+**Step 3: AWS IAM Authentication**
+- Terraform uses configured AWS credentials.
+- IAM provides the necessary permissions to access AWS services.
+
+↓
+
+**Step 4: Terraform Validation & Planning**
+- Executes `terraform fmt` to format configuration files.
+- Executes `terraform validate` to validate the configuration.
+- Executes `terraform plan` to preview infrastructure changes.
+
+↓
+
+**Step 5: Terraform Apply**
+- Executes `terraform apply`.
+- Applies the infrastructure configuration to AWS.
+
+↓
+
+**Step 6: AWS EC2 Provisioning**
+- AWS creates or replaces the EC2 instance according to the Terraform configuration.
+
+↓
+
+**Step 7: Application Hosting**
+- The Space Defender game is hosted on the EC2 instance.
+
+↓
+
+**Step 8: Terraform Outputs**
+- Retrieves important deployment information:
+  - EC2 Instance ID
+  - Public IP Address
+  - Website URL
+
+↓
+
+**Step 9: Application Access**
+- Opens the website URL in a browser.
+- Users can access and play the Space Defender game.
+
+---
+
+## ⚙️ 5. Prerequisites
+
+Before deploying this project, ensure that you have:
+
 1. An AWS account.
-2. Terraform installed on your computer.
-3. AWS CLI installed (recommended).
-4. AWS credentials configured for the IAM identity used by Terraform.
-5. The project source code and Terraform configuration files.
-6. Network access to AWS.
+2. Terraform installed.
+3. AWS CLI installed.
+4. AWS credentials configured.
+5. Required IAM permissions.
+6. Project source code and Terraform configuration files.
+
 Check the installations:
+
+```bash
 terraform version
 aws --version
-Configure credentials using a method appropriate for your environment. For example, with the AWS CLI:
+```
+
+Configure AWS credentials:
+
+```bash
 aws configure
-Use an IAM identity with only the permissions required by the Terraform configuration. Do not use AWS root-account credentials for routine deployments.
-Getting started
-1. Clone the repository
-Replace the placeholder below with the actual repository URL:
+```
+
+---
+
+## 🚀 6. Deployment Steps
+
+### Step 1: Clone the Repository
+
+```bash
 git clone <your-repository-url>
-cd <repository-folder>
-2. Review the Terraform configuration
-Inspect the .tf files before running Terraform. Check:
-- AWS provider and region
-- EC2 AMI and instance type
-- Key pair and SSH settings, if used
-- Security group ingress and egress rules
-- User data or provisioning steps used to install/start the web server
-- Application files and deployment paths
-- Terraform outputs
-The screenshots do not show the complete Terraform configuration, so the exact region, AMI, networking setup, web server, and application installation process should be confirmed from the source files.
-3. Initialize Terraform
-Run this command from the directory containing the Terraform configuration:
+cd <your-project-folder>
+```
+
+### Step 2: Initialize Terraform
+
+```bash
 terraform init
-4. Validate the configuration
-terraform fmt -check
+```
+
+### Step 3: Format Terraform Files
+
+```bash
+terraform fmt
+```
+
+### Step 4: Validate Configuration
+
+```bash
 terraform validate
-5. Preview the infrastructure changes
+```
+
+### Step 5: Preview Infrastructure Changes
+
+```bash
 terraform plan
-Review the plan carefully. Terraform may create, update, or destroy resources depending on the configuration and the current state.
-6. Deploy the infrastructure
+```
+
+### Step 6: Deploy Infrastructure
+
+```bash
 terraform apply
-Review the proposed changes and type yes when Terraform asks for approval.
-7. Get the deployment details
+```
+
+Review the proposed changes and type `yes` when prompted.
+
+### Step 7: Retrieve Deployment Information
+
+```bash
 terraform output
-To retrieve individual values:
+```
+
+To retrieve individual outputs:
+
+```bash
 terraform output instance_id
 terraform output public_ip
 terraform output website_url
-Open the website_url output in a browser to access the deployed game. If the page does not load, check the EC2 instance state, security group rules, and web server/application startup logs.
-Useful Terraform commands
-Command	Purpose
-terraform init	Initializes the working directory and downloads providers
-terraform fmt	Formats Terraform files
-terraform validate	Checks configuration syntax and consistency
-terraform plan	Previews proposed infrastructure changes
-terraform apply	Applies the proposed infrastructure changes
-terraform output	Displays deployment outputs
-terraform show	Displays the current state or a saved plan
-terraform state list	Lists resources tracked in Terraform state
-terraform destroy	Destroys resources managed by the current Terraform configuration
+```
 
+### Step 8: Access the Application
 
-Updating or recreating the EC2 instance
-The recorded deployment replaced an existing instance. Terraform reported one resource added and one destroyed. This can happen when a change requires resource replacement.
+Copy the generated website URL and open it in your browser.
 
-Before applying changes:
-terraform plan
-Check the plan for any resources marked for destruction or replacement. Only proceed if those changes are expected.
-Cleaning up AWS resources
-To avoid ongoing AWS charges when the application is no longer needed, destroy the resources managed by this Terraform configuration:
+---
+
+## 📊 7. Deployment Results
+
+The Terraform deployment was completed successfully.
+
+### Terraform Apply Output
+
+```text
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+```
+
+### Terraform Outputs
+
+```text
+instance_id = "i-05444d62f17a223f0"
+public_ip   = "3.110.223.104"
+website_url = "http://3.110.223.104"
+```
+
+### AWS Configuration Evidence
+
+- IAM User: `terraform-deployment-user`
+- EC2 Instance Type: `t4g.micro`
+- Hosting Platform: Amazon EC2
+- Application: Space Defender
+
+**Note:** The IP address and instance ID are from the captured deployment. They may change when Terraform replaces or recreates the EC2 instance. Always use the latest Terraform outputs.
+
+---
+
+## 📸 8. Project Screenshots
+
+Add your project screenshots to a folder named `screenshots` in your GitHub repository.
+
+You can display them in this section:
+
+### Space Defender Application
+
+![Space Defender Game](screenshots/space-defender.png)
+
+### Terraform Deployment
+
+![Terraform Apply](screenshots/terraform-apply.png)
+
+### AWS IAM User
+
+![AWS IAM User](screenshots/iam-user.png)
+
+### AWS EC2 Instances
+
+![AWS EC2 Instances](screenshots/ec2-instances.png)
+
+---
+
+## 💻 9. Important Terraform Commands
+
+| Command | Description |
+|---|---|
+| `terraform init` | Initializes Terraform |
+| `terraform fmt` | Formats Terraform files |
+| `terraform validate` | Validates configuration |
+| `terraform plan` | Previews infrastructure changes |
+| `terraform apply` | Deploys infrastructure |
+| `terraform output` | Displays output values |
+| `terraform show` | Displays Terraform state |
+| `terraform state list` | Lists managed resources |
+| `terraform destroy` | Deletes managed infrastructure |
+
+---
+
+## 🔐 10. Security and Cost Considerations
+
+- Never upload AWS access keys or secret keys to GitHub.
+- Use IAM permissions with the minimum access required.
+- Restrict SSH access to trusted IP addresses.
+- Allow only the required inbound ports.
+- Keep Terraform state files secure.
+- Monitor AWS resource usage and billing.
+- Destroy unused infrastructure to avoid unnecessary charges.
+
+---
+
+## 🧹 11. Destroy Infrastructure
+
+When the project is no longer required, execute:
+
+```bash
 terraform destroy
-Read the proposed actions carefully and type yes only if you intend to remove those resources.
+```
 
-Important: terraform destroy can permanently remove infrastructure and data. Back up anything important first. It only manages resources tracked by the relevant Terraform state; check that you are in the correct project directory and using the correct workspace/account.
-Security and cost notes
-- Never commit AWS access keys, secret keys, private keys, passwords, or Terraform state files to a public repository.
-- Add sensitive local files such as terraform.tfstate, terraform.tfstate.backup, .terraform/, and secret variable files to .gitignore.
-- Do not expose SSH (port 22) or other management ports to the entire internet unless absolutely necessary. Restrict access to trusted IP addresses.
-- Allow only the web ports the application needs (commonly HTTP 80 and/or HTTPS 443).
-- Use HTTPS for a public-facing production deployment.
-- A running EC2 instance, storage, public IPv4 address, and other AWS resources may incur charges. Check the AWS billing dashboard and remove resources you no longer need.
-- Keep Terraform state secure. For team use, consider a remote backend with encryption, access controls, and state locking.
-Suggested repository structure
-The exact structure depends on the files in your repository. A typical layout could look like this:
-terraform-aws-live-hosting/
-├── main.tf
-├── provider.tf
-├── variables.tf
-├── outputs.tf
-├── terraform.tfvars.example
-├── .gitignore
-├── README.md
-└── app/
-    ├── index.html
-    ├── style.css
-    └── script.js
-Do not create or rename files solely to match this example; update this section to reflect the actual repository.
-Future improvements
-- Add a custom domain and HTTPS certificate.
-- Use a remote Terraform backend for shared state.
-- Move reusable configuration into Terraform variables.
-- Add automated deployment through a CI/CD workflow.
-- Add monitoring, logging, and health checks.
-- Document the exact AMI, region, instance type, ports, and application startup process.
-Author
-  Anshu Priya
-Project: Space Defender — AWS live hosting with Terraform
-Purpose: Practice Infrastructure as Code and deploy a browser game to AWS EC2.
+Review the proposed deletion and type `yes` to confirm.
 
+**Warning:** This command destroys resources managed by the current Terraform state. Make sure you have backed up any important data.
+
+---
+
+## 🔮 12. Future Enhancements
+
+1. Configure a custom domain name.
+2. Implement HTTPS using an SSL/TLS certificate.
+3. Configure remote Terraform state storage.
+4. Automate deployment using CI/CD pipelines.
+5. Implement monitoring and logging.
+6. Improve AWS infrastructure security.
+7. Add automated application deployment.
+
+---
+
+## 👨‍💻 13. Author
+
+**Project:** Space Defender – AWS EC2 Hosting Using Terraform
+
+**Author:** Anshu Priya
+
+**GitHub:** https://github.com/anshupriya0510
+
+---
+
+## 🎯 14. Project Objective
+
+The main objective of this project is to gain practical experience with Infrastructure as Code (IaC), understand AWS infrastructure provisioning, work with IAM and EC2, and deploy a browser-based application using Terraform.
+
+**Technologies:** Terraform | AWS | EC2 | IAM | Infrastructure as Code
 
 <img width="2055" height="2530" alt="image" src="https://github.com/user-attachments/assets/6f15ee06-b713-42c2-a9b7-3e4c9b86922d" />
 
