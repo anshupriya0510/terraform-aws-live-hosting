@@ -1,4 +1,4 @@
-Space Defender — AWS EC2 Hosting with Terraform
+Gaming Website— AWS EC2 Hosting with Terraform
 A small Infrastructure as Code (IaC) project that uses Terraform to provision an AWS EC2 instance and host the Space Defender browser game on a public IP address.
 
 The project demonstrates how to create and replace cloud infrastructure with Terraform, retrieve deployment details through Terraform outputs, and access a web application running on an EC2 instance.
