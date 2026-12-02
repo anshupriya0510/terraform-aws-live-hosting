@@ -231,7 +231,7 @@ You can display them in this section:
 
 ### Space Defender Application
 
-![Space Defender Game](screenshots/space-defender.png)
+
 
 ### Terraform Deployment
 
