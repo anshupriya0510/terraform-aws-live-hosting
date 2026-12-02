@@ -139,20 +139,13 @@ Purpose: Practice Infrastructure as Code and deploy a browser game to AWS EC2.
 
 
 <img width="2055" height="2530" alt="image" src="https://github.com/user-attachments/assets/6f15ee06-b713-42c2-a9b7-3e4c9b86922d" />
-Workflow explanation
-Your project follows these steps:
-1. Developer: Maintains Terraform configuration and game files.
-2. Terraform Init: Initializes Terraform and downloads providers.
-3. AWS IAM: Authenticates Terraform with AWS credentials.
-4. Terraform Validate & Plan: Checks configuration and previews changes.
-5. Terraform Apply: Applies infrastructure changes.
-6. AWS EC2: Creates or replaces the EC2 instance.
-7. Application Hosting: Space Defender runs on the EC2 instance.
-8. Terraform Output: Retrieves instance ID, public IP and website URL.
-9. Browser: Accesses the Space Defender game using the public IP.
+
 <img width="1890" height="750" alt="Screenshot 2026-12-01 032138" src="https://github.com/user-attachments/assets/956ebf81-28c6-44ed-8259-51d89cc6239b" />
+
 <img width="1142" height="462" alt="Screenshot 2026-12-01 033039" src="https://github.com/user-attachments/assets/9001ac3e-f5b4-41f7-91ce-a7d2536d1343" />
+
 <img width="1057" height="575" alt="Screenshot 2026-12-01 032002" src="https://github.com/user-attachments/assets/c9fcc01b-8e9d-4585-8de2-096485224f33" />
+
 <img width="1888" height="955" alt="Screenshot 2026-12-01 031928" src="https://github.com/user-attachments/assets/f366c1c6-c4e2-4aab-bd87-647a13c6b2b3" />
 
 
